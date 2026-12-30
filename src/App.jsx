@@ -773,7 +773,6 @@ function readExperienceProfile() {
     "(prefers-reduced-motion: reduce)",
   ).matches;
   const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-  const compactViewport = window.matchMedia("(max-width: 900px)").matches;
   const connection =
     navigator.connection ||
     navigator.mozConnection ||
@@ -786,8 +785,7 @@ function readExperienceProfile() {
     !reduceMotion &&
     !saveData &&
     !lowBandwidth &&
-    !coarsePointer &&
-    !compactViewport;
+    !coarsePointer;
 
   return {
     reduceMotion,
@@ -806,7 +804,6 @@ function useExperienceProfile() {
     const mediaQueries = [
       window.matchMedia("(prefers-reduced-motion: reduce)"),
       window.matchMedia("(pointer: coarse)"),
-      window.matchMedia("(max-width: 900px)"),
     ];
     const connection =
       navigator.connection ||
@@ -818,14 +815,12 @@ function useExperienceProfile() {
       query.addEventListener?.("change", updateProfile),
     );
     connection?.addEventListener?.("change", updateProfile);
-    window.addEventListener("resize", updateProfile, { passive: true });
 
     return () => {
       mediaQueries.forEach((query) =>
         query.removeEventListener?.("change", updateProfile),
       );
       connection?.removeEventListener?.("change", updateProfile);
-      window.removeEventListener("resize", updateProfile);
     };
   }, []);
 
@@ -1897,7 +1892,7 @@ function App() {
                         gravity={1}
                         damping={0.55}
                         elasticity={0.58}
-                        breeze={0}
+                        breeze={0.2}
                       />
                     </Suspense>
                   ) : (
