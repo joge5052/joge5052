@@ -102,15 +102,15 @@ const experienceGroups = [
     gallery: [
       {
         name: "北美新天地",
-        src: "/assets/experience/north-america-new-world.webp",
+        src: "./assets/experience/north-america-new-world.webp",
       },
       {
         name: "中正天街",
-        src: "/assets/experience/zhongzheng-street.webp",
+        src: "./assets/experience/zhongzheng-street.webp",
       },
       {
         name: "百花谷",
-        src: "/assets/experience/baihuagu.webp",
+        src: "./assets/experience/baihuagu.webp",
       },
     ],
   },
@@ -122,11 +122,11 @@ const experienceGroups = [
       "在智能物流装备行业重构品牌体系，主导CE-MAT2023国际展会，统筹供应链上下游企业协同生产质控和标准化建设",
     gallery: {
       photo: {
-        src: "/assets/experience/hannover-expo.webp",
+        src: "./assets/experience/hannover-expo.webp",
         alt: "汉诺威国际物流展展台照片",
       },
       qr: {
-        src: "/assets/experience/hannover-expo-qr.png",
+        src: "./assets/experience/hannover-expo-qr.png",
         label: "扫码回顾展会现场",
       },
     },
@@ -140,19 +140,19 @@ const experienceGroups = [
     gallery: [
       {
         name: "退休代办",
-        src: "/assets/experience/retirement-service.webp",
+        src: "./assets/experience/retirement-service.webp",
       },
       {
         name: "直播带岗",
-        src: "/assets/experience/live-recruiting.webp",
+        src: "./assets/experience/live-recruiting.webp",
       },
       {
         name: "用工管理",
-        src: "/assets/experience/workforce-management.webp",
+        src: "./assets/experience/workforce-management.webp",
       },
       {
         name: "企业记录片",
-        src: "/assets/experience/enterprise-documentary.webp",
+        src: "./assets/experience/enterprise-documentary.webp",
       },
     ],
   },
@@ -166,15 +166,15 @@ const projects = [
     showcase: "accounts",
     gallery: [
       {
-        src: "/assets/projects/account-01.webp",
+        src: "./assets/projects/account-01.webp",
         alt: "慧源人力资源集团公众号账号展示",
       },
       {
-        src: "/assets/projects/account-02.webp",
+        src: "./assets/projects/account-02.webp",
         alt: "慧源人力资源公众号账号展示",
       },
       {
-        src: "/assets/projects/account-03.webp",
+        src: "./assets/projects/account-03.webp",
         alt: "慧源人力资源抖音账号展示",
       },
     ],
@@ -187,28 +187,28 @@ const projects = [
     showcase: "viral",
     gallery: [
       {
-        image: "/assets/projects/viral-01.webp",
+        image: "./assets/projects/viral-01.webp",
         aspect: 480 / 1044,
         alt: "汾阳酿酒工招聘爆款内容",
         metric: "15.1w",
         metricLabel: "播放",
       },
       {
-        image: "/assets/projects/viral-02.webp",
+        image: "./assets/projects/viral-02.webp",
         aspect: 480 / 1044,
         alt: "酿酒工招聘爆款内容",
         metric: "9.0w",
         metricLabel: "播放",
       },
       {
-        image: "/assets/projects/viral-03.webp",
+        image: "./assets/projects/viral-03.webp",
         aspect: 480 / 1044,
         alt: "山西职工医保爆款内容",
         metric: "2085",
         metricLabel: "分享",
       },
       {
-        image: "/assets/projects/viral-04.webp",
+        image: "./assets/projects/viral-04.webp",
         aspect: 480 / 1044,
         alt: "无犯罪记录证明网上申请爆款内容",
         metric: "639",
@@ -225,7 +225,7 @@ const projects = [
     gallery: [
       {
         id: "poster-01",
-        img: "/assets/projects/posters/poster-01.webp",
+        img: "./assets/projects/posters/poster-01.webp",
         aspect: 1600 / 900,
         row: 1,
         order: 1,
@@ -233,7 +233,7 @@ const projects = [
       },
       {
         id: "poster-02",
-        img: "/assets/projects/posters/poster-02.webp",
+        img: "./assets/projects/posters/poster-02.webp",
         aspect: 420 / 746,
         row: 2,
         order: 1,
@@ -241,7 +241,7 @@ const projects = [
       },
       {
         id: "poster-03",
-        img: "/assets/projects/posters/poster-03.webp",
+        img: "./assets/projects/posters/poster-03.webp",
         aspect: 2,
         row: 2,
         order: 2,
@@ -249,7 +249,7 @@ const projects = [
       },
       {
         id: "poster-04",
-        img: "/assets/projects/posters/poster-04.webp",
+        img: "./assets/projects/posters/poster-04.webp",
         aspect: 306 / 544,
         row: 1,
         order: 2,
@@ -257,7 +257,7 @@ const projects = [
       },
       {
         id: "poster-05",
-        img: "/assets/projects/posters/poster-05.webp",
+        img: "./assets/projects/posters/poster-05.webp",
         aspect: 350 / 762,
         row: 2,
         order: 3,
@@ -265,7 +265,7 @@ const projects = [
       },
       {
         id: "poster-07",
-        img: "/assets/projects/posters/poster-07.webp",
+        img: "./assets/projects/posters/poster-07.webp",
         aspect: 1600 / 832,
         row: 1,
         order: 3,
@@ -273,7 +273,7 @@ const projects = [
       },
       {
         id: "poster-08",
-        img: "/assets/projects/posters/poster-08.webp",
+        img: "./assets/projects/posters/poster-08.webp",
         aspect: 314 / 592,
         row: 1,
         order: 4,
@@ -281,7 +281,7 @@ const projects = [
       },
       {
         id: "poster-09",
-        img: "/assets/projects/posters/poster-09.webp",
+        img: "./assets/projects/posters/poster-09.webp",
         aspect: 444 / 2612,
         spanRows: 2,
         maxHeight: 430,
@@ -289,7 +289,7 @@ const projects = [
       },
       {
         id: "poster-10",
-        img: "/assets/projects/posters/poster-10.webp",
+        img: "./assets/projects/posters/poster-10.webp",
         aspect: 176 / 282,
         row: 2,
         order: 4,
@@ -315,7 +315,7 @@ const identities = [
     english: "Be visible",
     description:
       "我理解的营销，不是争夺更多注意力，而是让品牌价值被准确地看见，并被真正认同。",
-    image: "/assets/identities/marketing-refined.webp",
+    image: "./assets/identities/marketing-refined.webp",
     accent: "#BE3455",
   },
   {
@@ -330,7 +330,7 @@ const identities = [
     english: "Keep creating",
     description:
       "我理解的创意，不是等待灵光一现，而是让内容在持续生成、重组与表达中保持生命力。",
-    image: "/assets/identities/creator-refined.webp",
+    image: "./assets/identities/creator-refined.webp",
     accent: "#E7C447",
   },
   {
@@ -345,7 +345,7 @@ const identities = [
     english: "Collaborative solidarity",
     description:
       "我理解的协同，是让数据、工具和人彼此连接，让创意更轻地进入业务，也让增长被持续验证。",
-    image: "/assets/identities/builder-refined.webp",
+    image: "./assets/identities/builder-refined.webp",
     accent: "#0F8491",
   },
   {
@@ -360,7 +360,7 @@ const identities = [
     english: "Stay bright",
     description:
       "我理解的项目主理，是在开放和变化中保持判断，把新的可能一步步推进成可验证的商业结果。",
-    image: "/assets/identities/explorer-refined.webp",
+    image: "./assets/identities/explorer-refined.webp",
     accent: "#C98F96",
   },
 ];
@@ -371,15 +371,15 @@ const capabilities = [
     index: "01",
     title: "AIGC视频生成",
     tags: ["文生视频", "图生视频", "实拍+AI混制"],
-    cover: "/assets/aigc-video-generation-cover.jpg",
-    video: "/assets/aigc-video-generation.mp4",
+    cover: "./assets/aigc-video-generation-cover.jpg",
+    video: "./assets/aigc-video-generation.mp4",
     className: "capability--video",
   },
   {
     id: "aigc-audio",
     title: "AIGC音频生成",
     tags: ["声音克隆", "原创司歌BGM制作", "AI配音"],
-    audio: "/assets/aigc-audio-generation.mp3",
+    audio: "./assets/aigc-audio-generation.mp3",
     className: "capability--medium capability--audio",
   },
   {
@@ -389,15 +389,15 @@ const capabilities = [
     carouselInterval: 2000,
     carousel: [
       {
-        src: "/assets/workflow/text-organization.webp",
+        src: "./assets/workflow/text-organization.webp",
         alt: "文本整理",
       },
       {
-        src: "/assets/workflow/smart-task-distribution.webp",
+        src: "./assets/workflow/smart-task-distribution.webp",
         alt: "智能任务分发",
       },
       {
-        src: "/assets/workflow/data-review.webp",
+        src: "./assets/workflow/data-review.webp",
         alt: "数据复盘",
       },
     ],
@@ -409,27 +409,27 @@ const capabilities = [
     tags: ["会议纪要", "任务提醒", "网站开发", "图文迭代", "虚拟现实", "GEO"],
     carousel: [
       {
-        src: "/assets/workflow/multimodal-meeting-notes.webp",
+        src: "./assets/workflow/multimodal-meeting-notes.webp",
         alt: "会议纪要",
       },
       {
-        src: "/assets/workflow/multimodal-task-reminder.webp",
+        src: "./assets/workflow/multimodal-task-reminder.webp",
         alt: "任务提醒",
       },
       {
-        src: "/assets/workflow/multimodal-website-dev.webp",
+        src: "./assets/workflow/multimodal-website-dev.webp",
         alt: "网站开发",
       },
       {
-        src: "/assets/workflow/multimodal-content-iteration.webp",
+        src: "./assets/workflow/multimodal-content-iteration.webp",
         alt: "图文迭代",
       },
       {
-        src: "/assets/workflow/multimodal-vr.webp",
+        src: "./assets/workflow/multimodal-vr.webp",
         alt: "虚拟现实",
       },
       {
-        src: "/assets/workflow/multimodal-geo.webp",
+        src: "./assets/workflow/multimodal-geo.webp",
         alt: "GEO",
       },
     ],
@@ -439,8 +439,8 @@ const capabilities = [
     id: "aigc-video-production",
     title: "AIGC视频混制",
     tags: [],
-    cover: "/assets/workflow/aigc-video-production-poster.jpg",
-    video: "/assets/workflow/aigc-video-production.mp4",
+    cover: "./assets/workflow/aigc-video-production-poster.jpg",
+    video: "./assets/workflow/aigc-video-production.mp4",
     className: "capability--third capability--film",
   },
   {
@@ -448,12 +448,12 @@ const capabilities = [
     title: "AI工具掌握",
     tags: ["我的AI搭子"],
     tools: [
-      { name: "Codex", logo: "/assets/tools/codex.webp" },
-      { name: "WorkBuddy", logo: "/assets/tools/workbuddy.webp" },
-      { name: "Canva", logo: "/assets/tools/canva.webp" },
-      { name: "即梦", logo: "/assets/tools/jimeng.webp" },
-      { name: "Suno", logo: "/assets/tools/suno.webp" },
-      { name: "千问", logo: "/assets/tools/qwen.webp" },
+      { name: "Codex", logo: "./assets/tools/codex.webp" },
+      { name: "WorkBuddy", logo: "./assets/tools/workbuddy.webp" },
+      { name: "Canva", logo: "./assets/tools/canva.webp" },
+      { name: "即梦", logo: "./assets/tools/jimeng.webp" },
+      { name: "Suno", logo: "./assets/tools/suno.webp" },
+      { name: "千问", logo: "./assets/tools/qwen.webp" },
     ],
     className: "capability--third capability--tools",
   },
@@ -1400,10 +1400,10 @@ function App() {
             muted
             loop
             playsInline
-            poster="/assets/hero-poster.jpg"
+            poster="./assets/hero-poster.jpg"
             aria-hidden="true"
           >
-            <source src="/assets/hero-loop.webm" type="video/webm" />
+            <source src="./assets/hero-loop.webm" type="video/webm" />
           </video>
           <div className="identity-stage-base" aria-hidden="true" />
           <div className="identity-stage-light" aria-hidden="true" />
@@ -1575,7 +1575,7 @@ function App() {
                       fallback={
                         <img
                           className="profile-photo"
-                          src="/assets/zhaoxing-portrait.jpg"
+                          src="./assets/zhaoxing-portrait.jpg"
                           alt=""
                           loading="lazy"
                           decoding="async"
@@ -1583,8 +1583,8 @@ function App() {
                       }
                     >
                       <Lanyard
-                        frontImage="/assets/zhaoxing-portrait.jpg"
-                        backImage="/assets/zhaoxing-portrait.jpg"
+                        frontImage="./assets/zhaoxing-portrait.jpg"
+                        backImage="./assets/zhaoxing-portrait.jpg"
                         imageFit="cover"
                         cardColor="#211118"
                         orientation="portrait"
@@ -1602,7 +1602,7 @@ function App() {
                   ) : (
                     <img
                       className="profile-photo"
-                      src="/assets/zhaoxing-portrait.jpg"
+                      src="./assets/zhaoxing-portrait.jpg"
                       alt=""
                       loading="lazy"
                       decoding="async"
