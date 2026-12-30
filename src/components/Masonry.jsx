@@ -58,6 +58,8 @@ export default function Masonry({
   const hasMounted = useRef(false);
 
   useEffect(() => {
+    if (!isInView) return undefined;
+
     let active = true;
     setImagesReady(false);
     preloadImages(items.map((item) => item.img)).then(() => {
@@ -66,7 +68,7 @@ export default function Masonry({
     return () => {
       active = false;
     };
-  }, [items]);
+  }, [isInView, items]);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -320,7 +322,7 @@ export default function Masonry({
             aria-label={item.alt}
           >
             <img
-              src={item.img}
+              src={isInView ? item.img : undefined}
               alt={item.alt}
               draggable="false"
               loading="lazy"

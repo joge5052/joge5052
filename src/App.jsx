@@ -780,6 +780,7 @@ function CapabilityCarousel({ images, title, interval = 4200 }) {
               alt={image.alt}
               loading="lazy"
               decoding="async"
+              fetchPriority="low"
               draggable="false"
             />
           </figure>
@@ -830,6 +831,7 @@ function CapabilityToolsVisual({ tools, title }) {
                     alt=""
                     loading="lazy"
                     decoding="async"
+                    fetchPriority="low"
                     draggable="false"
                   />
                   {tool.name}
@@ -981,6 +983,7 @@ function ProjectShowcaseContent({ project }) {
                   alt={image.alt}
                   loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                   draggable="false"
                 />
               </div>
@@ -1016,6 +1019,7 @@ function ProjectShowcaseContent({ project }) {
                 alt={image.alt}
                 loading="lazy"
                 decoding="async"
+                fetchPriority="low"
                 draggable="false"
               />
             </figure>
@@ -1720,6 +1724,7 @@ function App() {
                           alt=""
                           loading="lazy"
                           decoding="async"
+                          fetchPriority="low"
                         />
                       }
                     >
@@ -1747,6 +1752,7 @@ function App() {
                       alt=""
                       loading="lazy"
                       decoding="async"
+                      fetchPriority="low"
                     />
                   )}
                   <span className="profile-index profile-index-en">Joge</span>
@@ -1778,6 +1784,8 @@ function App() {
                               src={image.src}
                               alt={`${image.name}楼体照片`}
                               loading="lazy"
+                              decoding="async"
+                              fetchPriority="low"
                             />
                             <figcaption>{image.name}</figcaption>
                           </figure>
@@ -1795,6 +1803,8 @@ function App() {
                             src={group.gallery.photo.src}
                             alt={group.gallery.photo.alt}
                             loading="lazy"
+                            decoding="async"
+                            fetchPriority="low"
                           />
                         </figure>
                         <figure className="expo-qr">
@@ -1802,6 +1812,8 @@ function App() {
                             src={group.gallery.qr.src}
                             alt="汉诺威展会回顾二维码"
                             loading="lazy"
+                            decoding="async"
+                            fetchPriority="low"
                           />
                           <figcaption>{group.gallery.qr.label}</figcaption>
                         </figure>
@@ -1819,6 +1831,8 @@ function App() {
                               src={image.src}
                               alt={`${image.name}项目图片`}
                               loading="lazy"
+                              decoding="async"
+                              fetchPriority="low"
                             />
                             <figcaption>{image.name}</figcaption>
                           </figure>
@@ -1850,6 +1864,7 @@ function App() {
                         alt={`${capability.title}封面`}
                         loading="lazy"
                         decoding="async"
+                        fetchPriority="low"
                       />
                       <span className="capability-shade" aria-hidden="true" />
                     </>
