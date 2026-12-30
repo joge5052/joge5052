@@ -315,7 +315,17 @@ const identities = [
     english: "Be visible",
     description:
       "我理解的营销，不是争夺更多注意力，而是让品牌价值被准确地看见，并被真正认同。",
-    image: "./assets/identities/marketing-refined.webp",
+    image: {
+      src: "./assets/identities/marketing-refined-790.webp",
+      srcSet:
+        "./assets/identities/marketing-refined-480.webp 480w, ./assets/identities/marketing-refined-790.webp 790w",
+      sizes:
+        "(max-width: 900px) 92vw, (max-width: 1180px) 56vw, min(49vw, 840px)",
+      thumb: "./assets/identities/marketing-refined-thumb.webp",
+      width: 790,
+      height: 1700,
+      thumbHeight: 413,
+    },
     accent: "#BE3455",
   },
   {
@@ -330,7 +340,17 @@ const identities = [
     english: "Keep creating",
     description:
       "我理解的创意，不是等待灵光一现，而是让内容在持续生成、重组与表达中保持生命力。",
-    image: "./assets/identities/creator-refined.webp",
+    image: {
+      src: "./assets/identities/creator-refined-733.webp",
+      srcSet:
+        "./assets/identities/creator-refined-480.webp 480w, ./assets/identities/creator-refined-733.webp 733w",
+      sizes:
+        "(max-width: 900px) 101vw, (max-width: 1180px) 64vw, 55vw",
+      thumb: "./assets/identities/creator-refined-thumb.webp",
+      width: 733,
+      height: 1600,
+      thumbHeight: 419,
+    },
     accent: "#E7C447",
   },
   {
@@ -345,7 +365,17 @@ const identities = [
     english: "Collaborative solidarity",
     description:
       "我理解的协同，是让数据、工具和人彼此连接，让创意更轻地进入业务，也让增长被持续验证。",
-    image: "./assets/identities/builder-refined.webp",
+    image: {
+      src: "./assets/identities/builder-refined-586.webp",
+      srcSet:
+        "./assets/identities/builder-refined-480.webp 480w, ./assets/identities/builder-refined-586.webp 586w",
+      sizes:
+        "(max-width: 900px) 95vw, (max-width: 1180px) 60vw, 52vw",
+      thumb: "./assets/identities/builder-refined-thumb.webp",
+      width: 586,
+      height: 1600,
+      thumbHeight: 524,
+    },
     accent: "#0F8491",
   },
   {
@@ -360,7 +390,17 @@ const identities = [
     english: "Stay bright",
     description:
       "我理解的项目主理，是在开放和变化中保持判断，把新的可能一步步推进成可验证的商业结果。",
-    image: "./assets/identities/explorer-refined.webp",
+    image: {
+      src: "./assets/identities/explorer-refined-960.webp",
+      srcSet:
+        "./assets/identities/explorer-refined-480.webp 480w, ./assets/identities/explorer-refined-960.webp 960w, ./assets/identities/explorer-refined-1180.webp 1180w",
+      sizes:
+        "(max-width: 900px) 88vw, (max-width: 1180px) 53vw, 46vw",
+      thumb: "./assets/identities/explorer-refined-thumb.webp",
+      width: 960,
+      height: 1383,
+      thumbHeight: 277,
+    },
     accent: "#C98F96",
   },
 ];
@@ -672,7 +712,16 @@ function MagicIdentityThumb({ identity, active, onSelect }) {
       ariaLabel={`查看${identity.name}身份`}
       ariaCurrent={active ? "true" : undefined}
     >
-      <img src={identity.image} alt="" draggable="false" />
+      <img
+        src={identity.image.thumb}
+        width="192"
+        height={identity.image.thumbHeight}
+        loading="eager"
+        decoding="async"
+        fetchPriority="low"
+        alt=""
+        draggable="false"
+      />
     </MagicBentoButton>
   );
 }
@@ -1005,8 +1054,10 @@ function App() {
   const [activeAudio, setActiveAudio] = useState(null);
   const [activeLyricIndex, setActiveLyricIndex] = useState(-1);
   const [shouldLoadLanyard, setShouldLoadLanyard] = useState(false);
+  const [shouldLoadHeroVideo, setShouldLoadHeroVideo] = useState(false);
   const stageRef = useRef(null);
   const lanyardHostRef = useRef(null);
+  const heroVideoRef = useRef(null);
   const videoDialogRef = useRef(null);
   const videoPlayerRef = useRef(null);
   const audioDialogRef = useRef(null);
@@ -1059,6 +1110,84 @@ function App() {
       mediaQuery.removeEventListener("change", updatePlayback);
     };
   }, []);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
+    const isConstrained =
+      connection?.saveData ||
+      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+
+    if (reduceMotion.matches || isConstrained) return undefined;
+
+    let idleCallbackId = null;
+    let timeoutId = null;
+    const scheduleHeroVideo = () => {
+      if ("requestIdleCallback" in window) {
+        idleCallbackId = window.requestIdleCallback(
+          () => setShouldLoadHeroVideo(true),
+          { timeout: 2000 },
+        );
+      } else {
+        timeoutId = window.setTimeout(() => {
+          setShouldLoadHeroVideo(true);
+        }, 600);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleHeroVideo();
+    } else {
+      window.addEventListener("load", scheduleHeroVideo, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", scheduleHeroVideo);
+      if (idleCallbackId !== null) {
+        window.cancelIdleCallback(idleCallbackId);
+      }
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadHeroVideo) return undefined;
+
+    const video = heroVideoRef.current;
+    if (!video) return undefined;
+
+    const playVideo = () => {
+      video.play().catch(() => {});
+    };
+    video.addEventListener("canplay", playVideo, { once: true });
+    playVideo();
+
+    const slowNetworkTimer = window.setTimeout(() => {
+      const bufferedEnd =
+        video.buffered.length > 0
+          ? video.buffered.end(video.buffered.length - 1)
+          : 0;
+      if (
+        video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA ||
+        bufferedEnd < 1.2
+      ) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        setShouldLoadHeroVideo(false);
+      }
+    }, 9000);
+
+    return () => {
+      window.clearTimeout(slowNetworkTimer);
+      video.removeEventListener("canplay", playVideo);
+    };
+  }, [shouldLoadHeroVideo]);
 
   useEffect(
     () => () => {
@@ -1394,17 +1523,18 @@ function App() {
           onKeyDown={handleStageKeyDown}
         >
           <video
+            ref={heroVideoRef}
             className="identity-ambient"
             data-motion
+            src={shouldLoadHeroVideo ? "./assets/hero-loop.webm" : undefined}
             autoPlay
             muted
             loop
             playsInline
+            preload="none"
             poster="./assets/hero-poster.jpg"
             aria-hidden="true"
-          >
-            <source src="./assets/hero-loop.webm" type="video/webm" />
-          </video>
+          />
           <div className="identity-stage-base" aria-hidden="true" />
           <div className="identity-stage-light" aria-hidden="true" />
           <div className="identity-stage-grain" aria-hidden="true" />
@@ -1433,7 +1563,18 @@ function App() {
                     data-slot={slot}
                     key={identity.id}
                   >
-                    <img src={identity.image} alt="" draggable="false" />
+                    <img
+                      src={identity.image.src}
+                      srcSet={identity.image.srcSet}
+                      sizes={identity.image.sizes}
+                      width={identity.image.width}
+                      height={identity.image.height}
+                      loading={slot === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      fetchPriority={slot === 0 ? "high" : "low"}
+                      alt=""
+                      draggable="false"
+                    />
                   </div>
                 );
               })}
