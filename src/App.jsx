@@ -792,7 +792,7 @@ function readExperienceProfile() {
     saveData,
     lowBandwidth,
     allowAmbientVideo: allowHeavyEffects,
-    allowLanyard: allowHeavyEffects,
+    allowLanyard: !reduceMotion,
     allowWebGL: allowHeavyEffects,
   };
 }
