@@ -14,6 +14,8 @@ const contacts = {
 
 const IDENTITY_AUTO_ROTATE_MS = 5000;
 const IRIDESCENCE_COLOR = [0.5, 0.6, 0.8];
+const DEFERRED_IMAGE_PLACEHOLDER =
+  "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 
 const lyricSections = [
   {
@@ -324,7 +326,7 @@ const identities = [
       thumb: "./assets/identities/marketing-refined-thumb.webp",
       width: 790,
       height: 1700,
-      thumbHeight: 413,
+      thumbHeight: 275,
     },
     accent: "#BE3455",
   },
@@ -349,7 +351,7 @@ const identities = [
       thumb: "./assets/identities/creator-refined-thumb.webp",
       width: 733,
       height: 1600,
-      thumbHeight: 419,
+      thumbHeight: 279,
     },
     accent: "#E7C447",
   },
@@ -374,7 +376,7 @@ const identities = [
       thumb: "./assets/identities/builder-refined-thumb.webp",
       width: 586,
       height: 1600,
-      thumbHeight: 524,
+      thumbHeight: 349,
     },
     accent: "#0F8491",
   },
@@ -399,7 +401,7 @@ const identities = [
       thumb: "./assets/identities/explorer-refined-thumb.webp",
       width: 960,
       height: 1383,
-      thumbHeight: 277,
+      thumbHeight: 184,
     },
     accent: "#C98F96",
   },
@@ -714,7 +716,7 @@ function MagicIdentityThumb({ identity, active, onSelect }) {
     >
       <img
         src={identity.image.thumb}
-        width="192"
+        width="128"
         height={identity.image.thumbHeight}
         loading="eager"
         decoding="async"
@@ -736,7 +738,38 @@ function SectionHeading({ kicker, title, intro, compact = false }) {
   );
 }
 
-function CapabilityCarousel({ images, title, interval = 4200 }) {
+function useLoadNearViewport(ref, rootMargin) {
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    if (typeof IntersectionObserver !== "function") {
+      setShouldLoad(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShouldLoad(true);
+        observer.disconnect();
+      },
+      { rootMargin },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, rootMargin]);
+
+  return shouldLoad;
+}
+
+function CapabilityCarousel({
+  images,
+  title,
+  interval = 4200,
+  shouldLoad = true,
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -776,7 +809,7 @@ function CapabilityCarousel({ images, title, interval = 4200 }) {
             key={image.src}
           >
             <img
-              src={image.src}
+              src={shouldLoad ? image.src : DEFERRED_IMAGE_PLACEHOLDER}
               alt={image.alt}
               loading="lazy"
               decoding="async"
@@ -813,7 +846,7 @@ function CapabilityCarousel({ images, title, interval = 4200 }) {
   );
 }
 
-function CapabilityToolsVisual({ tools, title }) {
+function CapabilityToolsVisual({ tools, title, shouldLoad = true }) {
   return (
     <>
       <div className="capability-tools-visual" aria-hidden="true">
@@ -827,7 +860,9 @@ function CapabilityToolsVisual({ tools, title }) {
                 >
                   <img
                     className="capability-tool-logo"
-                    src={tool.logo}
+                    src={
+                      shouldLoad ? tool.logo : DEFERRED_IMAGE_PLACEHOLDER
+                    }
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -964,7 +999,7 @@ function ProjectViralCarousel({ images }) {
   );
 }
 
-function ProjectShowcaseContent({ project }) {
+function ProjectShowcaseContent({ project, shouldLoad = true }) {
   return (
     <>
       <span className="project-showcase-glow" aria-hidden="true" />
@@ -979,7 +1014,11 @@ function ProjectShowcaseContent({ project }) {
             <figure className="project-viral-tile" key={image.image}>
               <div className="project-viral-shot">
                 <img
-                  src={image.image}
+                  src={
+                    shouldLoad
+                      ? image.image
+                      : DEFERRED_IMAGE_PLACEHOLDER
+                  }
                   alt={image.alt}
                   loading="lazy"
                   decoding="async"
@@ -1015,7 +1054,9 @@ function ProjectShowcaseContent({ project }) {
           {project.gallery.map((image) => (
             <figure className="project-showcase-frame" key={image.src}>
               <img
-                src={image.src}
+                src={
+                  shouldLoad ? image.src : DEFERRED_IMAGE_PLACEHOLDER
+                }
                 alt={image.alt}
                 loading="lazy"
                 decoding="async"
@@ -1060,6 +1101,9 @@ function App() {
   const [shouldLoadLanyard, setShouldLoadLanyard] = useState(false);
   const [shouldLoadHeroVideo, setShouldLoadHeroVideo] = useState(false);
   const stageRef = useRef(null);
+  const experienceSectionRef = useRef(null);
+  const capabilitiesSectionRef = useRef(null);
+  const projectsSectionRef = useRef(null);
   const lanyardHostRef = useRef(null);
   const heroVideoRef = useRef(null);
   const videoDialogRef = useRef(null);
@@ -1073,6 +1117,18 @@ function App() {
   const queuedStageChangeRef = useRef(null);
   const transitionTimerRef = useRef(null);
   const dragStartRef = useRef(null);
+  const shouldLoadExperience = useLoadNearViewport(
+    experienceSectionRef,
+    "0px 0px -15% 0px",
+  );
+  const shouldLoadCapabilities = useLoadNearViewport(
+    capabilitiesSectionRef,
+    "500px 0px",
+  );
+  const shouldLoadProjects = useLoadNearViewport(
+    projectsSectionRef,
+    "600px 0px",
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1703,7 +1759,11 @@ function App() {
           />
         </section>
 
-        <section className="experience section-pad" id="experience">
+        <section
+          className="experience section-pad"
+          id="experience"
+          ref={experienceSectionRef}
+        >
           <div className="container">
             <SectionHeading kicker="项目经历" compact />
 
@@ -1781,7 +1841,11 @@ function App() {
                         {group.gallery.map((image) => (
                           <figure key={image.name}>
                             <img
-                              src={image.src}
+                              src={
+                                shouldLoadExperience
+                                  ? image.src
+                                  : DEFERRED_IMAGE_PLACEHOLDER
+                              }
                               alt={`${image.name}楼体照片`}
                               loading="lazy"
                               decoding="async"
@@ -1800,7 +1864,11 @@ function App() {
                       >
                         <figure className="expo-photo">
                           <img
-                            src={group.gallery.photo.src}
+                            src={
+                              shouldLoadExperience
+                                ? group.gallery.photo.src
+                                : DEFERRED_IMAGE_PLACEHOLDER
+                            }
                             alt={group.gallery.photo.alt}
                             loading="lazy"
                             decoding="async"
@@ -1809,7 +1877,11 @@ function App() {
                         </figure>
                         <figure className="expo-qr">
                           <img
-                            src={group.gallery.qr.src}
+                            src={
+                              shouldLoadExperience
+                                ? group.gallery.qr.src
+                                : DEFERRED_IMAGE_PLACEHOLDER
+                            }
                             alt="汉诺威展会回顾二维码"
                             loading="lazy"
                             decoding="async"
@@ -1828,7 +1900,11 @@ function App() {
                         {group.gallery.map((image) => (
                           <figure key={image.name}>
                             <img
-                              src={image.src}
+                              src={
+                                shouldLoadExperience
+                                  ? image.src
+                                  : DEFERRED_IMAGE_PLACEHOLDER
+                              }
                               alt={`${image.name}项目图片`}
                               loading="lazy"
                               decoding="async"
@@ -1846,7 +1922,11 @@ function App() {
           </div>
         </section>
 
-        <section className="capabilities section-pad" id="capabilities">
+        <section
+          className="capabilities section-pad"
+          id="capabilities"
+          ref={capabilitiesSectionRef}
+        >
           <div className="container">
             <SectionHeading kicker="作品/AIGC内容生成" compact />
 
@@ -1860,7 +1940,11 @@ function App() {
                     <>
                       <img
                         className="capability-cover"
-                        src={capability.cover}
+                        src={
+                          shouldLoadCapabilities
+                            ? capability.cover
+                            : DEFERRED_IMAGE_PLACEHOLDER
+                        }
                         alt={`${capability.title}封面`}
                         loading="lazy"
                         decoding="async"
@@ -1893,12 +1977,14 @@ function App() {
                       images={capability.carousel}
                       title={capability.title}
                       interval={capability.carouselInterval}
+                      shouldLoad={shouldLoadCapabilities}
                     />
                   ) : null}
                   {capability.tools ? (
                     <CapabilityToolsVisual
                       tools={capability.tools}
                       title={capability.title}
+                      shouldLoad={shouldLoadCapabilities}
                     />
                   ) : null}
                   <span className="capability-count">
@@ -2089,7 +2175,11 @@ function App() {
           </dialog>
         </section>
 
-        <section className="projects section-pad" id="projects">
+        <section
+          className="projects section-pad"
+          id="projects"
+          ref={projectsSectionRef}
+        >
           <div className="container">
             <SectionHeading kicker="作品/新媒体运营" compact />
 
@@ -2100,7 +2190,10 @@ function App() {
                   key={project.id}
                 >
                   {project.showcase ? (
-                    <ProjectShowcaseContent project={project} />
+                    <ProjectShowcaseContent
+                      project={project}
+                      shouldLoad={shouldLoadProjects}
+                    />
                   ) : (
                     <>
                       <div className="project-media">
