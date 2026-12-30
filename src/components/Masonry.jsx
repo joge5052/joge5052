@@ -103,6 +103,7 @@ export default function Masonry({
               : 1;
     const gap = size.width >= 700 ? 14 : 10;
     const columnWidth = (size.width - gap * (columns - 1)) / columns;
+    const mobileLandscapeFirst = size.width <= 640;
 
     const tallItem = items.find((item) => item.spanRows === 2);
     const rowOne = items
@@ -189,7 +190,12 @@ export default function Masonry({
     const preparedItems = items
       .map((item, index) => {
         const aspect = item.aspect || 1;
-        const preferredSpan = item.span || (aspect >= 1.3 ? 2 : 1);
+        const isLandscape = aspect >= 1;
+        const preferredSpan = mobileLandscapeFirst
+          ? isLandscape
+            ? columns
+            : 1
+          : item.span || (aspect >= 1.3 ? 2 : 1);
         const span = Math.min(columns, preferredSpan);
         const slotWidth = columnWidth * span + gap * (span - 1);
         let width = slotWidth;
@@ -198,15 +204,28 @@ export default function Masonry({
           height = item.maxHeight;
           width = height * aspect;
         }
-        return { item, index, aspect, span, slotWidth, width, height };
+        return {
+          item,
+          index,
+          aspect,
+          span,
+          slotWidth,
+          width,
+          height,
+          mobileGroup: isLandscape ? 0 : 1,
+        };
       })
-      .sort(
-        (a, b) =>
+      .sort((a, b) => {
+        if (mobileLandscapeFirst) {
+          return a.mobileGroup - b.mobileGroup || a.index - b.index;
+        }
+        return (
           b.span - a.span ||
           b.height - a.height ||
           b.aspect - a.aspect ||
-          a.index - b.index,
-      );
+          a.index - b.index
+        );
+      });
 
     const placements = preparedItems.map(
       ({ item, index, aspect, span, slotWidth, width, height }) => {
