@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="55%" cy="56%" r="72%">
+      <stop stop-color="#5b5e4f"/>
+      <stop offset=".42" stop-color="#252a24"/>
+      <stop offset="1" stop-color="#070a09"/>
+    </radialGradient>
+    <radialGradient id="warm" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#c5baa1" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#c5baa1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#e2ded3" fill-opacity=".08"/>
+    </pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="35"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#dots)"/>
+  <ellipse cx="835" cy="530" rx="480" ry="260" fill="url(#warm)" filter="url(#soft)"/>
+  <g fill="none" stroke="#e2ded3" stroke-opacity=".1">
+    <ellipse cx="835" cy="530" rx="190" ry="96"/>
+    <ellipse cx="835" cy="530" rx="320" ry="168"/>
+    <ellipse cx="835" cy="530" rx="470" ry="250"/>
+    <ellipse cx="835" cy="530" rx="630" ry="340"/>
+  </g>
+  <g fill="#e2ded3">
+    <circle cx="835" cy="530" r="4" fill-opacity=".85"/>
+    <circle cx="1018" cy="437" r="3" fill-opacity=".55"/>
+    <circle cx="670" cy="378" r="2" fill-opacity=".4"/>
+    <circle cx="1232" cy="642" r="2.5" fill-opacity=".45"/>
+    <circle cx="460" cy="710" r="2" fill-opacity=".35"/>
+  </g>
+  <g stroke="#d7dfd9" stroke-opacity=".12">
+    <path d="M110 760h400M110 790h290M1090 230h400M1180 260h310"/>
+    <path d="M140 760v-110M400 760V580M1200 230v-90M1420 230V110"/>
+  </g>
+  <path d="M100 860c190-80 330 42 510-56s380 12 540-86 210-14 350-102" fill="none" stroke="#c5baa1" stroke-opacity=".24" stroke-width="1.5"/>
+</svg>
