@@ -456,6 +456,7 @@ svg {
 }
 
 .identity-ambient,
+.identity-ambient-poster,
 .identity-stage-base,
 .identity-stage-light,
 .identity-stage-grain {
@@ -467,11 +468,27 @@ svg {
 }
 
 .identity-ambient {
-  z-index: -4;
+  object-fit: cover;
+  filter: grayscale(0.7) contrast(1.16) brightness(0.72);
+  mix-blend-mode: screen;
+}
+
+.identity-ambient-poster {
+  z-index: -5;
   object-fit: cover;
   filter: grayscale(0.7) contrast(1.16) brightness(0.72);
   opacity: 0.12;
   mix-blend-mode: screen;
+}
+
+.identity-ambient {
+  z-index: -4;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.identity-ambient.is-ready {
+  opacity: 0.12;
 }
 
 .identity-stage-base {
@@ -2757,6 +2774,26 @@ svg {
   inset: 0;
   overflow: hidden;
   background: #061a1d;
+}
+
+.capability-iridescence--fallback::before {
+  position: absolute;
+  inset: -32%;
+  background:
+    radial-gradient(circle at 28% 42%, rgba(181, 151, 214, 0.88), transparent 34%),
+    radial-gradient(circle at 73% 28%, rgba(96, 199, 206, 0.76), transparent 32%),
+    radial-gradient(circle at 62% 76%, rgba(155, 186, 231, 0.72), transparent 38%),
+    linear-gradient(120deg, #0b2630 8%, #394c79 48%, #12666f 84%);
+  content: "";
+  transform: translate3d(-5%, -3%, 0) rotate(-5deg) scale(1.08);
+  animation: capability-iridescence-drift 11s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes capability-iridescence-drift {
+  to {
+    transform: translate3d(5%, 3%, 0) rotate(5deg) scale(1.14);
+  }
 }
 
 .capability-audio-shade {

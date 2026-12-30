@@ -321,6 +321,7 @@ const identities = [
       src: "./assets/identities/marketing-refined-790.webp",
       srcSet:
         "./assets/identities/marketing-refined-480.webp 480w, ./assets/identities/marketing-refined-790.webp 790w",
+      preview: "./assets/identities/marketing-refined-480.webp",
       sizes:
         "(max-width: 900px) 92vw, (max-width: 1180px) 56vw, min(49vw, 840px)",
       thumb: "./assets/identities/marketing-refined-thumb.webp",
@@ -346,6 +347,7 @@ const identities = [
       src: "./assets/identities/creator-refined-733.webp",
       srcSet:
         "./assets/identities/creator-refined-480.webp 480w, ./assets/identities/creator-refined-733.webp 733w",
+      preview: "./assets/identities/creator-refined-480.webp",
       sizes:
         "(max-width: 900px) 101vw, (max-width: 1180px) 64vw, 55vw",
       thumb: "./assets/identities/creator-refined-thumb.webp",
@@ -371,6 +373,7 @@ const identities = [
       src: "./assets/identities/builder-refined-586.webp",
       srcSet:
         "./assets/identities/builder-refined-480.webp 480w, ./assets/identities/builder-refined-586.webp 586w",
+      preview: "./assets/identities/builder-refined-480.webp",
       sizes:
         "(max-width: 900px) 95vw, (max-width: 1180px) 60vw, 52vw",
       thumb: "./assets/identities/builder-refined-thumb.webp",
@@ -396,6 +399,7 @@ const identities = [
       src: "./assets/identities/explorer-refined-960.webp",
       srcSet:
         "./assets/identities/explorer-refined-480.webp 480w, ./assets/identities/explorer-refined-960.webp 960w, ./assets/identities/explorer-refined-1180.webp 1180w",
+      preview: "./assets/identities/explorer-refined-480.webp",
       sizes:
         "(max-width: 900px) 88vw, (max-width: 1180px) 53vw, 46vw",
       thumb: "./assets/identities/explorer-refined-thumb.webp",
@@ -764,6 +768,70 @@ function useLoadNearViewport(ref, rootMargin) {
   return shouldLoad;
 }
 
+function readExperienceProfile() {
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  const compactViewport = window.matchMedia("(max-width: 900px)").matches;
+  const connection =
+    navigator.connection ||
+    navigator.mozConnection ||
+    navigator.webkitConnection;
+  const saveData = Boolean(connection?.saveData);
+  const lowBandwidth = ["slow-2g", "2g", "3g"].includes(
+    connection?.effectiveType,
+  );
+  const allowHeavyEffects =
+    !reduceMotion &&
+    !saveData &&
+    !lowBandwidth &&
+    !coarsePointer &&
+    !compactViewport;
+
+  return {
+    reduceMotion,
+    saveData,
+    lowBandwidth,
+    allowAmbientVideo: allowHeavyEffects,
+    allowLanyard: allowHeavyEffects,
+    allowWebGL: allowHeavyEffects,
+  };
+}
+
+function useExperienceProfile() {
+  const [profile, setProfile] = useState(readExperienceProfile);
+
+  useEffect(() => {
+    const mediaQueries = [
+      window.matchMedia("(prefers-reduced-motion: reduce)"),
+      window.matchMedia("(pointer: coarse)"),
+      window.matchMedia("(max-width: 900px)"),
+    ];
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
+    const updateProfile = () => setProfile(readExperienceProfile());
+
+    mediaQueries.forEach((query) =>
+      query.addEventListener?.("change", updateProfile),
+    );
+    connection?.addEventListener?.("change", updateProfile);
+    window.addEventListener("resize", updateProfile, { passive: true });
+
+    return () => {
+      mediaQueries.forEach((query) =>
+        query.removeEventListener?.("change", updateProfile),
+      );
+      connection?.removeEventListener?.("change", updateProfile);
+      window.removeEventListener("resize", updateProfile);
+    };
+  }, []);
+
+  return profile;
+}
+
 function CapabilityCarousel({
   images,
   title,
@@ -1088,6 +1156,7 @@ function ProjectShowcaseContent({ project, shouldLoad = true }) {
 }
 
 function App() {
+  const experienceProfile = useExperienceProfile();
   const [activeIdentity, setActiveIdentity] = useState(0);
   const [previousIdentity, setPreviousIdentity] = useState(null);
   const [stageDirection, setStageDirection] = useState("next");
@@ -1098,8 +1167,12 @@ function App() {
   const [activeVideo, setActiveVideo] = useState(null);
   const [activeAudio, setActiveAudio] = useState(null);
   const [activeLyricIndex, setActiveLyricIndex] = useState(-1);
-  const [shouldLoadLanyard, setShouldLoadLanyard] = useState(false);
+  const [shouldLoadProfileMedia, setShouldLoadProfileMedia] = useState(false);
   const [shouldLoadHeroVideo, setShouldLoadHeroVideo] = useState(false);
+  const [isHeroVideoReady, setIsHeroVideoReady] = useState(false);
+  const [hydratedIdentityIds, setHydratedIdentityIds] = useState(
+    () => new Set([identities[0].id]),
+  );
   const stageRef = useRef(null);
   const experienceSectionRef = useRef(null);
   const capabilitiesSectionRef = useRef(null);
@@ -1129,83 +1202,53 @@ function App() {
     projectsSectionRef,
     "600px 0px",
   );
+  const heroMotionEnabled =
+    experienceProfile.allowAmbientVideo && shouldLoadHeroVideo;
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const videos = document.querySelectorAll("video[data-motion]");
-
-    const updatePlayback = () => {
-      videos.forEach((video) => {
-        if (mediaQuery.matches) {
-          video.pause();
-        } else {
-          video.play().catch(() => {});
-        }
-      });
-    };
-
-    const keepVideoLooping = (event) => {
-      const video = event.currentTarget;
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        if (video.currentTime >= video.duration - 0.18) {
-          video.currentTime = 0;
-        }
-      } else if (video.currentTime >= 9.7) {
-        video.currentTime = 0;
-      }
-    };
-
-    updatePlayback();
-    videos.forEach((video) => {
-      video.addEventListener("timeupdate", keepVideoLooping);
-      video.addEventListener("ended", keepVideoLooping);
+    const activeId = identities[activeIdentity].id;
+    setHydratedIdentityIds((current) => {
+      if (current.has(activeId)) return current;
+      const next = new Set(current);
+      next.add(activeId);
+      return next;
     });
-    mediaQuery.addEventListener("change", updatePlayback);
-
-    return () => {
-      videos.forEach((video) => {
-        video.removeEventListener("timeupdate", keepVideoLooping);
-        video.removeEventListener("ended", keepVideoLooping);
-      });
-      mediaQuery.removeEventListener("change", updatePlayback);
-    };
-  }, []);
+  }, [activeIdentity]);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const connection =
-      navigator.connection ||
-      navigator.mozConnection ||
-      navigator.webkitConnection;
-    const isConstrained =
-      connection?.saveData ||
-      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
+    if (!experienceProfile.allowAmbientVideo || shouldLoadHeroVideo) {
+      return undefined;
+    }
 
-    if (reduceMotion.matches || isConstrained) return undefined;
-
+    let firstFrame = null;
+    let secondFrame = null;
     let idleCallbackId = null;
     let timeoutId = null;
-    const scheduleHeroVideo = () => {
+    let cancelled = false;
+    const requestVideo = () => {
+      if (cancelled) return;
       if ("requestIdleCallback" in window) {
         idleCallbackId = window.requestIdleCallback(
-          () => setShouldLoadHeroVideo(true),
-          { timeout: 2000 },
+          () => {
+            if (!cancelled) setShouldLoadHeroVideo(true);
+          },
+          { timeout: 1600 },
         );
       } else {
         timeoutId = window.setTimeout(() => {
-          setShouldLoadHeroVideo(true);
-        }, 600);
+          if (!cancelled) setShouldLoadHeroVideo(true);
+        }, 500);
       }
     };
 
-    if (document.readyState === "complete") {
-      scheduleHeroVideo();
-    } else {
-      window.addEventListener("load", scheduleHeroVideo, { once: true });
-    }
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(requestVideo);
+    });
 
     return () => {
-      window.removeEventListener("load", scheduleHeroVideo);
+      cancelled = true;
+      if (firstFrame !== null) window.cancelAnimationFrame(firstFrame);
+      if (secondFrame !== null) window.cancelAnimationFrame(secondFrame);
       if (idleCallbackId !== null) {
         window.cancelIdleCallback(idleCallbackId);
       }
@@ -1213,19 +1256,51 @@ function App() {
         window.clearTimeout(timeoutId);
       }
     };
-  }, []);
+  }, [experienceProfile.allowAmbientVideo, shouldLoadHeroVideo]);
 
   useEffect(() => {
-    if (!shouldLoadHeroVideo) return undefined;
-
     const video = heroVideoRef.current;
     if (!video) return undefined;
+    if (!heroMotionEnabled) {
+      video.pause();
+      return undefined;
+    }
 
-    const playVideo = () => {
+    let isVisible = true;
+    const syncPlayback = () => {
+      if (!isVisible || document.hidden) {
+        video.pause();
+        return;
+      }
       video.play().catch(() => {});
     };
-    video.addEventListener("canplay", playVideo, { once: true });
-    playVideo();
+    const handlePlaying = () => setIsHeroVideoReady(true);
+    const handleError = () => {
+      setIsHeroVideoReady(false);
+      setShouldLoadHeroVideo(false);
+    };
+    const keepVideoLooping = () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      if (video.currentTime >= video.duration - 0.18) {
+        video.currentTime = 0;
+      }
+    };
+    const handleVisibility = () => syncPlayback();
+    const handleIntersection = ([entry]) => {
+      isVisible = entry.isIntersecting;
+      syncPlayback();
+    };
+    const observer =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(handleIntersection, { threshold: 0.01 })
+        : null;
+
+    video.addEventListener("playing", handlePlaying);
+    video.addEventListener("error", handleError);
+    video.addEventListener("timeupdate", keepVideoLooping);
+    document.addEventListener("visibilitychange", handleVisibility);
+    observer?.observe(stageRef.current);
+    syncPlayback();
 
     const slowNetworkTimer = window.setTimeout(() => {
       const bufferedEnd =
@@ -1237,6 +1312,7 @@ function App() {
         bufferedEnd < 1.2
       ) {
         video.pause();
+        setIsHeroVideoReady(false);
         video.removeAttribute("src");
         video.load();
         setShouldLoadHeroVideo(false);
@@ -1245,9 +1321,13 @@ function App() {
 
     return () => {
       window.clearTimeout(slowNetworkTimer);
-      video.removeEventListener("canplay", playVideo);
+      observer?.disconnect();
+      video.removeEventListener("playing", handlePlaying);
+      video.removeEventListener("error", handleError);
+      video.removeEventListener("timeupdate", keepVideoLooping);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [shouldLoadHeroVideo]);
+  }, [heroMotionEnabled]);
 
   useEffect(
     () => () => {
@@ -1402,7 +1482,7 @@ function App() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setShouldLoadLanyard(true);
+        setShouldLoadProfileMedia(true);
         observer.disconnect();
       },
       { rootMargin: "0px 0px -15% 0px" },
@@ -1582,17 +1662,23 @@ function App() {
           }}
           onKeyDown={handleStageKeyDown}
         >
+          <img
+            className="identity-ambient-poster"
+            src="./assets/hero-poster.jpg"
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+          />
           <video
             ref={heroVideoRef}
-            className="identity-ambient"
-            data-motion
-            src={shouldLoadHeroVideo ? "./assets/hero-loop.webm" : undefined}
-            autoPlay
+            className={`identity-ambient ${
+              isHeroVideoReady ? "is-ready" : ""
+            }`}
+            src={heroMotionEnabled ? "./assets/hero-loop.webm" : undefined}
             muted
             loop
             playsInline
             preload="none"
-            poster="./assets/hero-poster.jpg"
             aria-hidden="true"
           />
           <div className="identity-stage-base" aria-hidden="true" />
@@ -1614,6 +1700,8 @@ function App() {
                 const slot =
                   (index - activeIdentity + identities.length) %
                   identities.length;
+                const useFullResolution =
+                  slot === 0 || hydratedIdentityIds.has(identity.id);
 
                 return (
                   <div
@@ -1624,9 +1712,15 @@ function App() {
                     key={identity.id}
                   >
                     <img
-                      src={identity.image.src}
-                      srcSet={identity.image.srcSet}
-                      sizes={identity.image.sizes}
+                      src={
+                        useFullResolution
+                          ? identity.image.src
+                          : identity.image.preview
+                      }
+                      srcSet={
+                        useFullResolution ? identity.image.srcSet : undefined
+                      }
+                      sizes={useFullResolution ? identity.image.sizes : undefined}
                       width={identity.image.width}
                       height={identity.image.height}
                       loading={slot === 0 ? "eager" : "lazy"}
@@ -1775,7 +1869,8 @@ function App() {
                   role="img"
                   aria-label="赵星个人照片工牌，可拖拽、摆动和点击翻转"
                 >
-                  {shouldLoadLanyard ? (
+                  {shouldLoadProfileMedia &&
+                  experienceProfile.allowLanyard ? (
                     <Suspense
                       fallback={
                         <img
@@ -1802,13 +1897,17 @@ function App() {
                         gravity={1}
                         damping={0.55}
                         elasticity={0.58}
-                        breeze={0.42}
+                        breeze={0}
                       />
                     </Suspense>
                   ) : (
                     <img
                       className="profile-photo"
-                      src="./assets/zhaoxing-portrait.jpg"
+                      src={
+                        shouldLoadProfileMedia
+                          ? "./assets/zhaoxing-portrait.jpg"
+                          : DEFERRED_IMAGE_PLACEHOLDER
+                      }
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -1956,15 +2055,23 @@ function App() {
                   {capability.audio ? (
                     <>
                       <div
-                        className="capability-iridescence"
+                        className={`capability-iridescence ${
+                          shouldLoadCapabilities &&
+                          experienceProfile.allowWebGL
+                            ? ""
+                            : "capability-iridescence--fallback"
+                        }`}
                         aria-hidden="true"
                       >
-                        <Iridescence
-                          color={IRIDESCENCE_COLOR}
-                          mouseReact
-                          amplitude={0.1}
-                          speed={1}
-                        />
+                        {shouldLoadCapabilities &&
+                        experienceProfile.allowWebGL ? (
+                          <Iridescence
+                            color={IRIDESCENCE_COLOR}
+                            mouseReact
+                            amplitude={0.1}
+                            speed={1}
+                          />
+                        ) : null}
                       </div>
                       <span
                         className="capability-audio-shade"
